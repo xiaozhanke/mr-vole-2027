@@ -139,7 +139,6 @@ func processImage(inputPath: String, outputPngPath: String) throws {
                 } else {
                     alphaFactor = 1.0 - Double(bgCount) * 0.1
                 }
-                // Premultiplied alpha adjustment
                 pixels[o] = UInt8(max(0, min(255, Int(r * alphaFactor))))
                 pixels[o + 1] = UInt8(max(0, min(255, Int(g * alphaFactor))))
                 pixels[o + 2] = UInt8(max(0, min(255, Int(b * alphaFactor))))
@@ -148,19 +147,45 @@ func processImage(inputPath: String, outputPngPath: String) throws {
         }
     }
 
-    // Compute opaque bounding box
+    // Compute opaque bounding box AND sunglasses optical anchor box
     var minX = width
     var maxX = 0
     var minY = height
     var maxY = 0
+
+    var sgMinX = width
+    var sgMaxX = 0
+    var sgMinY = height
+    var sgMaxY = 0
+
+    let sgSearchMinY = Int(Double(height) * 0.24)
+    let sgSearchMaxY = Int(Double(height) * 0.48)
+    let sgSearchMinX = Int(Double(width) * 0.24)
+    let sgSearchMaxX = Int(Double(width) * 0.76)
+
     for y in 0..<height {
         for x in 0..<width {
-            let a = pixels[(y * width + x) * 4 + 3]
+            let o = (y * width + x) * 4
+            let a = pixels[o + 3]
             if a > 12 {
                 if x < minX { minX = x }
                 if x > maxX { maxX = x }
                 if y < minY { minY = y }
                 if y > maxY { maxY = y }
+
+                if a > 200 &&
+                    y >= sgSearchMinY && y <= sgSearchMaxY &&
+                    x >= sgSearchMinX && x <= sgSearchMaxX {
+                    let r = Int(pixels[o])
+                    let g = Int(pixels[o + 1])
+                    let b = Int(pixels[o + 2])
+                    if r < 22 && g < 22 && b < 22 && abs(r - b) <= 6 {
+                        if x < sgMinX { sgMinX = x }
+                        if x > sgMaxX { sgMaxX = x }
+                        if y < sgMinY { sgMinY = y }
+                        if y > sgMaxY { sgMaxY = y }
+                    }
+                }
             }
         }
     }
@@ -175,32 +200,57 @@ func processImage(inputPath: String, outputPngPath: String) throws {
         throw NSError(domain: "RemoveBg", code: 4, userInfo: [NSLocalizedDescriptionKey: "Crop failed"])
     }
 
-    // Center uniformly into 880x880 transparent canvas (content max 780x780)
-    let outSize = 880
-    let maxContent = 780.0
+    // Optical registration: lock all 4 sprites by their identical black sunglasses
+    // onto the exact same center (440, 354) and consistent scale in an 880x880 canvas.
+    let outSize = 880.0
+    let margin = 28.0
+    let targetCx = outSize / 2.0
+    let targetCy = 354.0
+    let targetGlassesW = 300.0
+
     let cw = Double(cropped.width)
     let ch = Double(cropped.height)
-    let scale = min(maxContent / cw, maxContent / ch)
+
+    let hasGlasses = sgMaxX > sgMinX && sgMaxY > sgMinY
+    let localSgCx = hasGlasses ? (Double(sgMinX + sgMaxX) / 2.0 - Double(minX)) : cw / 2.0
+    let localSgCy = hasGlasses ? (Double(sgMinY + sgMaxY) / 2.0 - Double(minY)) : ch * 0.40
+    let localSgW = hasGlasses ? Double(sgMaxX - sgMinX) : cw * 0.42
+
+    var scale = targetGlassesW / localSgW
+
+    // Ensure full sprite (including wizard hat, cloud, and right tail) stays inside margin
+    let leftDist = max(1.0, localSgCx)
+    let rightDist = max(1.0, cw - localSgCx)
+    let topDist = max(1.0, localSgCy)
+    let bottomDist = max(1.0, ch - localSgCy)
+
+    let maxScaleLeft = (targetCx - margin) / leftDist
+    let maxScaleRight = (outSize - margin - targetCx) / rightDist
+    let maxScaleTop = (targetCy - margin) / topDist
+    let maxScaleBottom = (outSize - margin - targetCy) / bottomDist
+    scale = min(scale, maxScaleLeft, maxScaleRight, maxScaleTop, maxScaleBottom)
+
     let drawW = cw * scale
     let drawH = ch * scale
-    let drawX = (Double(outSize) - drawW) / 2.0
-    // Align bottom softly so all skins stand on the same ground line
-    let drawY = 50.0 + (maxContent - drawH) * 0.32
+    let drawX = targetCx - localSgCx * scale
+    // CoreGraphics y-axis is bottom-up, whereas top-down pixel y is targetCy
+    let topY = targetCy - localSgCy * scale
+    let cgDrawY = outSize - topY - drawH
 
-    var outPixels = [UInt8](repeating: 0, count: outSize * outSize * 4)
+    var outPixels = [UInt8](repeating: 0, count: Int(outSize) * Int(outSize) * 4)
     guard let outCtx = CGContext(
         data: &outPixels,
-        width: outSize,
-        height: outSize,
+        width: Int(outSize),
+        height: Int(outSize),
         bitsPerComponent: 8,
-        bytesPerRow: outSize * 4,
+        bytesPerRow: Int(outSize) * 4,
         space: colorSpace,
         bitmapInfo: bitmapInfo
     ) else {
         throw NSError(domain: "RemoveBg", code: 5, userInfo: [NSLocalizedDescriptionKey: "Output context failed"])
     }
     outCtx.interpolationQuality = .high
-    outCtx.draw(cropped, in: CGRect(x: drawX, y: drawY, width: drawW, height: drawH))
+    outCtx.draw(cropped, in: CGRect(x: drawX, y: cgDrawY, width: drawW, height: drawH))
 
     guard let outImage = outCtx.makeImage() else {
         throw NSError(domain: "RemoveBg", code: 6, userInfo: [NSLocalizedDescriptionKey: "Failed to create output CGImage"])
@@ -214,7 +264,8 @@ func processImage(inputPath: String, outputPngPath: String) throws {
     if !CGImageDestinationFinalize(dst) {
         throw NSError(domain: "RemoveBg", code: 8, userInfo: [NSLocalizedDescriptionKey: "Failed to write PNG"])
     }
-    print("OK: \(outputPngPath) (cropped \(cropped.width)x\(cropped.height))")
+    print(String(format: "OK: %@ | sgW=%.0f->%.0f scale=%.3f drawRect=(%.1f, %.1f, %.1f, %.1f)",
+                 outputPngPath, localSgW, localSgW * scale, scale, drawX, topY, drawW, drawH))
 }
 
 let args = CommandLine.arguments

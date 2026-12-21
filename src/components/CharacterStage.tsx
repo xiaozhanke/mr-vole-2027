@@ -87,7 +87,7 @@ export function CharacterStage({
     spawnFloatingToken(e.clientX, e.clientY, currentSkin.particleSet);
 
     // Upper-middle band corresponds to the iconic sunglasses
-    if (relY >= 0.2 && relY <= 0.48) {
+    if (relY >= 0.28 && relY <= 0.50) {
       setGlintKey((k) => k + 1);
       onTapSunglasses();
     } else {

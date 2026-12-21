@@ -519,10 +519,10 @@ button {
 
 .sunglasses-glint {
   position: absolute;
-  top: 29%;
-  left: 26%;
-  width: 48%;
-  height: 18%;
+  top: 32%;
+  left: 31%;
+  width: 38%;
+  height: 16%;
   pointer-events: none;
   overflow: hidden;
   border-radius: 14px;

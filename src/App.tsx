@@ -192,7 +192,7 @@ export function App() {
       <footer className="page-footer">
         <p>
           {step === 'revealed'
-            ? '小提示：戳大肚皮听 Q 弹音效，点墨镜换 2027 专属好运签'
+            ? '戳肚皮听 Q 弹音效 · 点墨镜抽 2027 好运签'
             : '丁未羊年新春限定礼物 · 柯柯 致 田鼠先生'}
         </p>
       </footer>

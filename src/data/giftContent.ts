@@ -48,7 +48,7 @@ export const CHARACTER_SKINS: CharacterSkin[] = [
   {
     id: 'feast',
     name: '羊气美食家',
-    subtitle: '手握糖葫芦与金元宝，热腾腾的好味道全收入囊中',
+    subtitle: '手握糖葫芦与金元宝，好味道全收入囊中',
     image: './assets/sheep-feast.webp',
     unlockAtTaps: 2,
     unlockHint: '再戳戳田鼠解锁',
@@ -66,7 +66,7 @@ export const CHARACTER_SKINS: CharacterSkin[] = [
   {
     id: 'starlight',
     name: '星空魔法师',
-    subtitle: '窝在羊毛云朵里望星挥杖，松弛感拉满的隐藏款',
+    subtitle: '窝在羊毛云朵里望星挥杖，松弛感隐藏款',
     image: './assets/sheep-starlight.webp',
     unlockAtTaps: 4,
     unlockHint: '多互动几下解锁隐藏款',

@@ -60,6 +60,15 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
+export function preloadSkinImages(urls: string[]): void {
+  if (typeof window === 'undefined') return;
+  urls.forEach((src) => {
+    void loadImage(src)
+      .then((img) => img.decode?.().catch(() => undefined))
+      .catch(() => undefined);
+  });
+}
+
 function drawRoundedRect(
   ctx: CanvasRenderingContext2D,
   x: number,

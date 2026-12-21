@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { soundEngine } from './audio/soundEngine';
 import { AvatarModal } from './components/AvatarModal';
 import { BlindBoxStage } from './components/BlindBoxStage';
@@ -10,6 +10,7 @@ import {
 } from './components/FestiveCanvas';
 import { LetterModal } from './components/LetterModal';
 import { CHARACTER_SKINS, FORTUNE_LIST, type SkinId } from './data/giftContent';
+import { preloadSkinImages } from './utils/avatarGenerator';
 
 type AppStep = 'sealed' | 'disguised' | 'revealed';
 
@@ -24,6 +25,16 @@ export function App() {
   const [unlockNotice, setUnlockNotice] = useState<{ skinId: SkinId; name: string } | null>(null);
 
   const canvasRef = useRef<FestiveCanvasHandle | null>(null);
+
+  useEffect(() => {
+    // Warm up and decode all 4 WebP sprites while the user views/tears the blind box
+    preloadSkinImages([
+      './assets/sheep-disguise.webp',
+      './assets/sheep-reveal.webp',
+      './assets/sheep-feast.webp',
+      './assets/sheep-starlight.webp',
+    ]);
+  }, []);
 
   const currentSkin = useMemo(
     () => CHARACTER_SKINS.find((item) => item.id === activeSkinId) ?? CHARACTER_SKINS[0],

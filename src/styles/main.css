@@ -449,12 +449,17 @@ button {
 /* Pedestal & Character */
 .toy-pedestal {
   position: relative;
-  width: min(82vw, 38dvh, 348px);
+  width: min(88vw, 44dvh, 376px);
   aspect-ratio: 1 / 1;
   display: grid;
   place-items: center;
   margin: 2px 0 8px;
   flex-shrink: 1;
+}
+
+.play-stage.is-disguised-stage .toy-pedestal {
+  width: min(90vw, 48dvh, 404px);
+  margin: 8px 0 14px;
 }
 
 .pedestal-halo {
@@ -494,8 +499,8 @@ button {
 .toy-figure {
   position: relative;
   z-index: 2;
-  width: 92%;
-  height: 92%;
+  width: 98%;
+  height: 98%;
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -1090,42 +1095,42 @@ dialog.paper-dialog[open]:where(:not([data-closing])) {
   }
 
   .unbox-stage {
-    gap: 16px;
+    gap: 18px;
   }
 
   .blind-box {
-    width: min(100%, 318px);
+    width: min(100%, 342px);
   }
 
   .blind-box-lid {
-    padding: 14px 18px 12px;
+    padding: 16px 20px 12px;
   }
 
   .blind-box-body {
-    padding: 16px;
+    padding: 18px;
   }
 
   .box-inner-frame {
-    padding: 16px 14px 18px;
+    padding: 20px 16px 22px;
   }
 
   .box-silhouette {
-    width: 132px;
-    height: 102px;
+    width: 148px;
+    height: 114px;
   }
 
   .stage-message-slot {
     min-height: 62px;
-    margin-bottom: 2px;
+    margin-bottom: 4px;
   }
 
   .fortune-slip {
-    padding: 9px 14px;
+    padding: 10px 15px;
   }
 
   .fortune-text {
     font-size: var(--text-sm);
-    line-height: 1.45;
+    line-height: 1.48;
   }
 
   .unlock-banner {
@@ -1133,12 +1138,17 @@ dialog.paper-dialog[open]:where(:not([data-closing])) {
   }
 
   .toy-pedestal {
-    width: min(68vw, 34dvh, 260px);
-    margin: 2px 0 4px;
+    width: min(88vw, 44dvh, 336px);
+    margin: 2px 0 6px;
+  }
+
+  .play-stage.is-disguised-stage .toy-pedestal {
+    width: min(92vw, 48dvh, 368px);
+    margin: 10px 0 16px;
   }
 
   .revealed-controls {
-    gap: 10px;
+    gap: 11px;
     margin-top: 2px;
   }
 
@@ -1193,15 +1203,19 @@ dialog.paper-dialog[open]:where(:not([data-closing])) {
   }
 }
 
-/* Short viewport safety net (e.g. WeChat webview on compact phones or small desktop windows) */
-@media (max-height: 700px) {
+/* Short viewport safety net (e.g. compact phones or small desktop windows) */
+@media (max-height: 690px) {
   .toy-pedestal {
-    width: min(62vw, 30dvh, 224px);
+    width: min(74vw, 37dvh, 258px);
+  }
+
+  .play-stage.is-disguised-stage .toy-pedestal {
+    width: min(82vw, 42dvh, 296px);
   }
 
   .box-silhouette {
-    width: 112px;
-    height: 86px;
+    width: 118px;
+    height: 90px;
   }
 
   .unbox-stage {

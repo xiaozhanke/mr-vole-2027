@@ -112,7 +112,10 @@ export function CharacterStage({
   const showFortuneBanner = phase === 'revealed' && currentFortune;
 
   return (
-    <section className="play-stage" aria-label="田鼠先生羊年潮玩互动舞台">
+    <section
+      className={`play-stage ${phase === 'disguised' ? 'is-disguised-stage' : ''}`}
+      aria-label="田鼠先生羊年潮玩互动舞台"
+    >
       {/* Top dynamic fortune strip or unlock celebration */}
       <div className="stage-message-slot" aria-live="polite">
         {unlockNotice ? (
